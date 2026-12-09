@@ -1,21 +1,40 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- ⚠ منعُ ترجمةِ المتصفّح: اقتراحُ الترجمةِ في كروم يُعيد كتابةَ نصِّ
+     البطاقةِ على الشاشة، فتُطبع بطاقةٌ بكلماتٍ لم يكتبها أحد -->
+<meta name="google" content="notranslate">
 <title>بطاقات المفتشين — الجودة وسلامة الغذاء</title>
 
 <!--
   صفحةُ بطاقاتِ المفتشين.
 
-  ⚠ لماذا **لا يوجد رقمٌ شخصيٌّ ولا صورةٌ** مكتوبةً في هذا الملفّ:
-  هذه الصفحةُ تُنشَر على GitHub Pages، أي أنّ أيَّ أحدٍ في الدنيا يقدر
-  أن يفتحها. ورقمُ الهويّةِ مع الاسمِ الكاملِ بابُ انتحالِ شخصيّة، وهو
-  بيانُ الموظّفِ لا بيانُ المطعم — ولم يوافق أحدٌ على نشرِه.
-  فالرقمُ والصورةُ يُدخلهما المالكُ بضغطةٍ على بطاقته، ويُحفظان في
-  `localStorage` على **جهازه وحدَه**، ويُطبعان كاملين. لا شيءَ منهما
-  يصل إلى المستودعِ ولا إلى الشبكة.
+  ⚠ لماذا **لا يوجد رقمٌ شخصيٌّ ولا صورةٌ ولا إمضاءٌ** مكتوبٌ في هذا الملفّ:
+  هذه الصفحةُ تُنشَر على GitHub Pages، أي أنّ أيَّ أحدٍ في الدنيا يقدر أن
+  يفتحها. ورقمُ الهويّةِ مع الاسمِ الكاملِ بابُ انتحالِ شخصيّة، والإمضاءُ
+  صورتُه تُقتطع وتُلصق على أيِّ ورقة. فالثلاثةُ يُدخلها المالكُ بضغطةٍ
+  وتُحفظ في `localStorage` على **جهازه وحدَه**، وتُطبع كاملةً. لا شيءَ
+  منها يصل إلى المستودعِ ولا إلى الشبكة. وحارسانِ في `deploy.yml` يفحصان
+  **الناتجَ**: لا رقمَ من 11 خانةً ولا صورةً مُدمجة.
+
+  ⚠ ثلاثةُ أعطالٍ أبلغ عنها المالكُ بلقطةِ شاشةٍ وأُصلحت هنا:
+  (1) الرقمُ الشخصيُّ كان يُفصَل خاناتٍ (`30 001 201 081`) داخل سطرٍ
+      عربيّ، فترتّبت المجموعاتُ من اليمين فقُرئ `081 201 001 30` —
+      رقمٌ صحيحُ الخاناتِ مقلوبُ الترتيب، وهو يُقرأ «مقطوع». العلاجُ:
+      خاناتٌ متّصلةٌ بلا فواصل داخل `direction:ltr; unicode-bidi:isolate`
+      فلا يبقى ما يُعاد ترتيبُه أصلاً.
+  (2) سطرُ «رقم البطاقة / سارية حتى» كان يُقطع تحت الشريطِ الأخضر،
+      وسطرُ التوقيعِ تحت الشريطِ الذهبيّ: الشريطانِ كانا `absolute`
+      فوقَ محتوًى بارتفاعٍ ثابت، فما زاد اختفى بلا أن يُبلّغ. العلاجُ:
+      البطاقةُ عمودُ `flex` — رأسٌ وذيلٌ بمقاسٍ ثابتٍ ومتنٌ `flex:1`،
+      فلا يمرّ المحتوى تحت شيء.
+  (3) بندُ «بطاقة داخلية» أُضيف شريطاً بارزاً في أعلى الوجهِ الخلفيّ
+      وسطراً في ذيلِ الوجهِ الأمامي. ودُمج معه نصُّ التحذيرِ القديمُ
+      في كتلةٍ واحدةٍ: ثلاثةُ أسطرٍ مدموجةٍ تكلّف 11mm بدل 17mm،
+      والفرقُ هو المكانُ الذي صار فيه الإمضاء.
 -->
 
 <style>
@@ -55,17 +74,23 @@
     font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;
     font-weight:400;background:#eceff0;color:var(--ink);
   }
-  /* أرقامٌ جدوليّةٌ: بلا هذا لا تتراصفُ خاناتُ الرقمِ الشخصيّ */
-  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+
+  /* ⚠ كلُّ رقمٍ يُعزَل في سياقٍ لاتينيّ: الأرقامُ داخل سطرٍ عربيٍّ
+     تُرتَّب مجموعاتُها من اليمين، فينقلب الرقمُ وهو كاملُ الخانات.
+     و`tabular-nums` حتى تتراصفَ الخاناتُ عمودياً بين البطاقات. */
+  .num{
+    direction:ltr;unicode-bidi:isolate;text-align:right;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  }
   .lat{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
 
-  /* ============ شاشةُ التحكّم (لا تُطبع) ============ */
+  /* ===================== شاشةُ التحكّم (لا تُطبع) ===================== */
   .ui{max-width:880px;margin:0 auto;padding:20px 14px 4px;}
   .ui h1{font-size:19px;font-weight:600;margin:0 0 10px;color:var(--green-d);}
-  .steps{margin:0 0 16px;padding:0;list-style:none;font-size:14px;line-height:2;}
-  .steps li{display:flex;gap:8px;align-items:flex-start;}
+  .steps{margin:0 0 16px;padding:0;list-style:none;font-size:14px;line-height:1.9;}
+  .steps li{display:flex;gap:8px;align-items:flex-start;margin-bottom:2px;}
   .steps b.n{
-    flex:0 0 22px;height:22px;margin-top:6px;border-radius:50%;background:var(--green);
+    flex:0 0 22px;height:22px;margin-top:4px;border-radius:50%;background:var(--green);
     color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600;
   }
   .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
@@ -74,11 +99,12 @@
     font-size:15px;font-weight:600;padding:12px 18px;border-radius:10px;cursor:pointer;
   }
   .btn.ghost{background:#fff;color:var(--green);}
+  .btn.sm{font-size:13px;padding:8px 12px;border-radius:8px;}
   .note{
     background:#fff8e8;border:1px solid var(--gold);border-radius:10px;
     padding:10px 14px;font-size:13px;line-height:1.8;margin:0 0 16px;color:#5a4414;
   }
-  details.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 20px;}
+  details.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px;}
   details.box summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--green-d);}
   .frm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
   .frm label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
@@ -92,13 +118,33 @@
   .msg.ok{color:var(--green);font-weight:600;}
   .hint{font-size:12px;color:var(--muted);}
 
-  /* ============ البطاقات ============ */
-  .sheet{max-width:880px;margin:0 auto;padding:0 14px 44px;}
-  .pair{
-    display:flex;flex-wrap:wrap;gap:9mm;justify-content:center;
-    margin-bottom:11mm;padding-bottom:9mm;border-bottom:1px dashed #c2cfc9;
+  /* لوحُ الإمضاءِ الإلكترونيّ */
+  .padwrap{margin-top:12px;}
+  .padwrap .who{font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.7;}
+  #sigPad{
+    display:block;width:100%;max-width:520px;height:180px;background:#fff;
+    border:1px dashed var(--green);border-radius:10px;
+    /* ⚠ بلا هذا تُسحب الصفحةُ بالإصبعِ بدل أن يُرسم الخطّ */
+    touch-action:none;cursor:crosshair;
   }
-  .pair:last-child{border-bottom:0;}
+  .sigNow{
+    margin-top:10px;max-width:520px;background:#f3f8f5;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);
+  }
+  .sigNow img{display:block;max-width:220px;max-height:60px;margin-top:6px;}
+
+  /* ===================== تجميعُ البطاقات ===================== */
+  .sheet{max-width:880px;margin:0 auto;padding:0 14px 44px;}
+  .person{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:18px;
+  }
+  .person > .head{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+  .person > .head .who{font-size:15px;font-weight:600;color:var(--green-d);margin-inline-end:auto;}
+  .cards{display:flex;flex-wrap:wrap;gap:8mm;justify-content:center;}
   .cardwrap{display:flex;flex-direction:column;}
   .cardlabel{width:var(--card-w);margin-top:2mm;text-align:center;font-size:11px;color:var(--muted);}
 
@@ -106,116 +152,129 @@
     position:relative;width:var(--card-w);height:var(--card-h);background:#fff;
     border-radius:3.2mm;overflow:hidden;border:.3mm solid #c3d0ca;
     box-shadow:0 2px 12px rgba(6,48,31,.16);
+    /* ⚠ عمودُ flex: الرأسُ والذيلُ بمقاسٍ ثابتٍ والمتنُ يأخذ الباقي.
+       بالتموضعِ المطلقِ كان المتنُ يمرّ **تحت** الذيلِ فيُقطع بصمت. */
+    display:flex;flex-direction:column;
   }
-  /* نقشٌ أمنيٌّ خفيف: يصعّب التصويرَ والتقليدَ ويعطي شكلاً رسميّاً */
   .guilloche{
-    position:absolute;inset:0;pointer-events:none;opacity:.55;
+    position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
     background:
-      repeating-radial-gradient(circle at 14% 118%, rgba(13,79,54,.09) 0 .3mm, transparent .3mm 1.45mm),
-      repeating-linear-gradient(118deg, rgba(192,154,62,.11) 0 .22mm, transparent .22mm 1.8mm);
+      repeating-radial-gradient(circle at 14% 118%, rgba(13,79,54,.085) 0 .3mm, transparent .3mm 1.45mm),
+      repeating-linear-gradient(118deg, rgba(192,154,62,.1) 0 .22mm, transparent .22mm 1.8mm);
   }
+  .card > *:not(.guilloche){position:relative;z-index:1;}
 
-  /* ---- الوجه الأمامي ---- */
+  /* ---------------- الوجه الأمامي ---------------- */
   .f-top{
-    height:11.6mm;padding:0 3.2mm;display:flex;align-items:center;gap:2.3mm;
+    flex:0 0 11mm;padding:0 3.2mm;display:flex;align-items:center;gap:2.3mm;
     background:linear-gradient(102deg,var(--green-d),var(--green-l) 72%,var(--green));
-    color:#fff;position:relative;
-  }
-  .f-top:after{
-    content:"";position:absolute;inset-block-end:0;inset-inline:0;height:.65mm;
-    background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold));
+    color:#fff;border-block-end:.65mm solid var(--gold);
   }
   .crest{
-    flex:0 0 8mm;width:8mm;height:8mm;border-radius:50%;
+    flex:0 0 7.6mm;width:7.6mm;height:7.6mm;border-radius:50%;
     background:radial-gradient(circle at 34% 28%,#fff,#e8eeeb 62%,#ccd9d2);
     border:.35mm solid var(--gold);color:var(--green-d);
     display:flex;align-items:center;justify-content:center;
-    font-size:2.6mm;font-weight:600;line-height:1.05;text-align:center;letter-spacing:-.2px;
+    font-size:2.5mm;font-weight:600;line-height:1.05;text-align:center;letter-spacing:-.2px;
   }
   .f-top .org{min-width:0;}
-  .f-top .org b{display:block;font-size:3mm;font-weight:600;line-height:1.2;white-space:nowrap;}
-  .f-top .org .sub{display:block;font-size:2.05mm;opacity:.9;line-height:1.35;white-space:nowrap;}
-  .f-top .org .en{display:block;font-size:1.7mm;letter-spacing:.5px;opacity:.72;white-space:nowrap;}
+  .f-top .org b{display:block;font-size:3mm;font-weight:600;line-height:1.25;white-space:nowrap;}
+  .f-top .org .sub{display:block;font-size:2.1mm;opacity:.9;line-height:1.3;white-space:nowrap;}
 
-  .f-body{display:flex;gap:2.9mm;padding:2.5mm 3.2mm 0;height:33.5mm;}
+  .f-body{flex:1 1 auto;min-height:0;display:flex;gap:2.9mm;padding:2.4mm 3.2mm 1.6mm;overflow:hidden;}
   .photo{
-    position:relative;flex:0 0 19mm;width:19mm;height:24.5mm;border-radius:1.5mm;overflow:hidden;
+    position:relative;flex:0 0 18.5mm;width:18.5mm;height:24mm;border-radius:1.5mm;overflow:hidden;
     background:#f0f4f2;border:.3mm solid var(--line);cursor:pointer;
     display:flex;align-items:center;justify-content:center;
   }
   .photo img{width:100%;height:100%;object-fit:cover;display:block;}
   .photo img.repo{position:absolute;inset:0;}
-  .photo .ph{font-size:2.1mm;color:#8b9f97;text-align:center;line-height:1.6;padding:1mm;}
+  .photo .ph{font-size:2mm;color:#8b9f97;text-align:center;line-height:1.6;padding:1mm;}
   .photo:after{
-    content:"";position:absolute;inset-block-end:0;inset-inline:0;height:1.1mm;
+    content:"";position:absolute;inset-block-end:0;inset-inline:0;height:1mm;
     background:linear-gradient(90deg,var(--green),var(--gold));
   }
-  .f-info{flex:1;min-width:0;}
+  .f-info{flex:1;min-width:0;display:flex;flex-direction:column;}
   .role{
-    display:inline-block;background:var(--green-d);color:#fff;border-radius:.9mm;
-    padding:.85mm 1.8mm;font-size:2.1mm;font-weight:500;line-height:1.2;margin-bottom:1.5mm;
+    align-self:flex-start;background:var(--green-d);color:#fff;border-radius:.9mm;
+    padding:.8mm 1.7mm;font-size:2.05mm;font-weight:500;line-height:1.2;margin-bottom:1.2mm;
   }
-  .nm-ar{font-size:4.4mm;font-weight:600;line-height:1.25;color:var(--green-d);}
+  .nm-ar{font-size:4.2mm;font-weight:600;line-height:1.25;color:var(--green-d);}
   .nm-en{
-    font-size:2.25mm;font-weight:600;letter-spacing:1px;color:var(--muted);
-    margin-top:.6mm;text-transform:uppercase;
+    font-size:2.15mm;font-weight:600;letter-spacing:1px;color:var(--muted);
+    margin-top:.4mm;text-transform:uppercase;line-height:1.3;
   }
-  .rule{height:.22mm;background:var(--line);margin:1.8mm 0 1.6mm;}
-  .fields{display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm;}
-  .fields .k{font-size:1.85mm;color:var(--muted);line-height:1.3;}
-  .fields .v{font-size:2.6mm;font-weight:500;line-height:1.35;color:var(--ink);}
-  .fields .span2{grid-column:1 / -1;}
-  .qid{cursor:pointer;}
-  .qid .v{font-size:3.4mm;font-weight:600;letter-spacing:1.2px;}
-  .qid .v.empty{font-size:2.2mm;font-weight:400;color:#9aa8a2;letter-spacing:0;}
+  .rule{height:.22mm;background:var(--line);margin:1.4mm 0 1.3mm;}
+  .k{font-size:1.85mm;color:var(--muted);line-height:1.3;}
+  .v{font-size:2.85mm;font-weight:500;line-height:1.3;color:var(--ink);}
+  .qid{cursor:pointer;margin-bottom:1.1mm;}
+  .qid .v{font-size:3.4mm;font-weight:600;letter-spacing:1.3px;}
+  .qid .v.empty{font-size:2.1mm;font-weight:400;color:#9aa8a2;letter-spacing:0;direction:rtl;text-align:start;}
+  .dates{display:flex;gap:3mm;}
+  .dates > div{flex:1;min-width:0;}
 
   .f-foot{
-    position:absolute;inset-block-end:0;inset-inline:0;height:5.2mm;padding:0 3.2mm;
-    background:var(--green-d);color:rgba(255,255,255,.75);
-    display:flex;align-items:center;justify-content:space-between;font-size:1.85mm;
+    flex:0 0 4.8mm;padding:0 3.2mm;background:var(--green-d);color:rgba(255,255,255,.78);
+    display:flex;align-items:center;justify-content:space-between;gap:2mm;font-size:1.8mm;
   }
-  .f-foot .micro{font-size:1.5mm;opacity:.68;letter-spacing:.6px;}
+  .f-foot .bno{font-size:1.9mm;font-weight:600;color:#fff;letter-spacing:.4px;}
 
-  /* ---- الوجه الخلفي ---- */
+  /* ---------------- الوجه الخلفي ---------------- */
   .b-top{
-    height:6.8mm;padding:0 3.2mm;background:var(--green-d);color:#fff;
-    display:flex;align-items:center;justify-content:space-between;font-size:2.4mm;font-weight:500;
+    flex:0 0 6mm;padding:0 3.2mm;background:var(--green-d);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:2mm;
+    font-size:2.3mm;font-weight:500;
   }
-  .b-top .no{font-size:2.2mm;opacity:.85;}
-  .b-body{padding:2.3mm 3.2mm;height:42.3mm;display:flex;flex-direction:column;}
-  .b-list{margin:0;padding-inline-start:3.4mm;}
-  .b-list li{font-size:2.02mm;line-height:1.55;margin-bottom:.4mm;}
-  .b-warn{
-    margin-top:1.3mm;background:#fdf7e8;border:.28mm solid var(--gold);border-radius:.9mm;
-    padding:1mm 1.5mm;font-size:1.85mm;line-height:1.45;color:#5a4414;
+  .b-top .no{font-size:2.1mm;opacity:.88;font-weight:600;}
+  .b-body{
+    flex:1 1 auto;min-height:0;padding:2mm 3.2mm 1.6mm;overflow:hidden;
+    display:flex;flex-direction:column;
   }
-  .b-sign{margin-top:auto;display:flex;align-items:flex-end;gap:2.4mm;}
-  .sig{flex:1;}
-  .sig .ln{height:.22mm;background:#9cb0a7;margin-bottom:.7mm;}
-  .sig .lb{font-size:1.75mm;color:var(--muted);line-height:1.3;}
+  /* بندُ الاستعمالِ الداخليّ + حدودُ الصلاحيّة: كتلةٌ واحدةٌ موفّرةٌ للمكان */
+  .b-scope{
+    background:#f3f8f5;border:.28mm solid var(--green);border-inline-start:1.1mm solid var(--gold);
+    border-radius:.9mm;padding:.9mm 1.5mm;font-size:1.85mm;line-height:1.45;
+    color:var(--green-d);margin-bottom:1.2mm;
+  }
+  .b-scope b{font-weight:600;}
+  .b-list{margin:0 0 1mm;padding-inline-start:3.4mm;}
+  .b-list li{font-size:1.9mm;line-height:1.45;margin-bottom:.25mm;}
+
+  .b-sign{margin-top:auto;display:flex;align-items:flex-end;gap:2.2mm;}
+  .sig{flex:1 1 0;min-width:0;}
+  .sig.mgr{flex:1.45 1 0;}
+  .sig .ink{height:6mm;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+  .sig .ink img{max-width:100%;max-height:6mm;display:block;}
+  .sig .ink .none{font-size:1.5mm;color:#b6c4bd;align-self:center;}
+  .sig .ln{height:.22mm;background:#9cb0a7;margin:.3mm 0 .6mm;}
+  .sig .lb{font-size:1.7mm;color:var(--ink);font-weight:500;line-height:1.25;}
+  .sig .lb2{font-size:1.5mm;color:var(--muted);line-height:1.25;}
   .stamp{
-    flex:0 0 12.5mm;width:12.5mm;height:12.5mm;border-radius:50%;
-    border:.35mm dashed #9cb0a7;color:#9cb0a7;font-size:1.65mm;text-align:center;line-height:1.3;
+    flex:0 0 8.5mm;width:8.5mm;height:8.5mm;border-radius:50%;
+    border:.35mm dashed #9cb0a7;color:#9cb0a7;font-size:1.5mm;text-align:center;line-height:1.25;
     display:flex;align-items:center;justify-content:center;
   }
-  .b-foot{
-    position:absolute;inset-block-end:0;inset-inline:0;height:3.8mm;background:var(--gold);
-    color:#3a2c07;display:flex;align-items:center;justify-content:center;
-    font-size:1.55mm;letter-spacing:.5px;font-weight:600;
-  }
+  .b-foot{flex:0 0 1.3mm;background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold));}
 
-  /* ============ الطباعة ============ */
-  @page{size:A4;margin:12mm;}
+  /* ===================== الطباعة ===================== */
+  @page{size:A4;margin:14mm;}
   @media print{
     body{background:#fff;}
     .noprint{display:none !important;}
     .sheet{max-width:none;padding:0;}
-    .pair{
-      border:0;margin:0 0 7mm;padding:0;gap:6mm;
-      justify-content:flex-start;break-inside:avoid;page-break-inside:avoid;
+    .person{
+      border:0;border-radius:0;padding:0;margin:0;
+      break-inside:avoid;page-break-inside:avoid;
+      break-after:page;page-break-after:always;   /* كل مفتش في ورقة */
     }
+    .person:last-child{break-after:auto;page-break-after:auto;}
+    .person > .head{display:none;}
+    .cards{gap:7mm;justify-content:flex-start;}
     .cardlabel{display:none;}
     .card{box-shadow:none;border:.2mm solid #9cb0a7;}
+    /* طباعةُ بطاقةٍ واحدةٍ وحدَها */
+    body.print-one .person:not(.print-me){display:none !important;}
+    body.print-one .person.print-me{break-after:auto;page-break-after:auto;}
   }
 </style>
 </head>
@@ -225,21 +284,39 @@
   <h1>بطاقات مفتشي النظافة وسلامة الغذاء</h1>
 
   <ul class="steps">
-    <li><b class="n">1</b><span>اضغط على <b>مربّع الصورة</b> في البطاقة واختر صورة الشخص.</span></li>
-    <li><b class="n">2</b><span>اضغط على <b>الرقم الشخصي</b> واكتبه (11 رقم).</span></li>
-    <li><b class="n">3</b><span>اضغط <b>طباعة</b>. كل مفتش له وجهان: أمامي وخلفي.</span></li>
+    <li><b class="n">1</b><span>اضغط <b>الصورة</b> واختر صورة الشخص من جهازك.</span></li>
+    <li><b class="n">2</b><span>اضغط <b>الرقم الشخصي</b> واكتبه (11 رقم).</span></li>
+    <li><b class="n">3</b><span>افتح <b>إمضائي</b> بالأسفل وامضِ بإصبعك مرة واحدة.</span></li>
+    <li><b class="n">4</b><span>اضغط <b>اطبع بطاقة فلان وحدها</b> فوق بطاقته.</span></li>
   </ul>
 
   <div class="bar">
-    <button class="btn" onclick="printAll()">طباعة / حفظ PDF</button>
-    <button class="btn ghost" onclick="clearLocal()">مسح الصور والأرقام من هذا الجهاز</button>
+    <button class="btn" onclick="printAll()">طباعة كل البطاقات (كل مفتش في ورقة)</button>
+    <button class="btn ghost" onclick="clearLocal()">مسح الصور والأرقام والإمضاء</button>
   </div>
 
+  <details class="box" id="sigBox">
+    <summary>إمضائي الإلكتروني — أنس حوتي</summary>
+    <div class="padwrap">
+      <p class="who">
+        الإمضاء ينطبع فوق سطر <b>«أنس حوتي — المدير المالي ومدير تطوير العلامة»</b> في ظهر كل بطاقة.<br>
+        امضِ بإصبعك على المستطيل (أو بالماوس من الكمبيوتر)، ثم اضغط <b>احفظ الإمضاء</b>.
+      </p>
+      <canvas id="sigPad" width="1040" height="360"></canvas>
+      <div class="bar" style="margin-top:10px;">
+        <button class="btn sm" onclick="saveSig()">احفظ الإمضاء</button>
+        <button class="btn sm ghost" onclick="clearPad()">نظّف اللوح</button>
+        <button class="btn sm ghost" onclick="uploadSig()">أو ارفع صورة إمضاء</button>
+        <button class="btn sm ghost" onclick="removeSig()">احذف الإمضاء المحفوظ</button>
+      </div>
+      <div class="sigNow" id="sigNow"></div>
+    </div>
+  </details>
+
   <p class="note">
-    <b>الصورة والرقم الشخصي محفوظان على هذا الجهاز وحده.</b>
-    هذا الرابط مفتوح على الإنترنت، فما حطّينا فيه رقم هوية أحد ولا صورته —
-    رقم الهوية مع الاسم الكامل يُستغَل في انتحال الشخصية.
-    يعني: لازم تدخلهما مرة واحدة على الجهاز الذي تطبع منه.
+    <b>الصورة والرقم الشخصي والإمضاء محفوظة على هذا الجهاز وحده.</b>
+    هذا الرابط مفتوح على الإنترنت، فما حطّينا فيه رقم هوية أحد ولا صورته ولا إمضاءك —
+    صورة الإمضاء تُقتطع وتُلصق على أي ورقة، ورقم الهويّة مع الاسم يُستغَل في انتحال شخصية.
     <br>
     مقاس البطاقة قياسي (85.6 × 54 ملم) مثل بطاقة البنك، أي محل طباعة يعرفه.
     الطباعة من الكمبيوتر أنظف من الجوال.
@@ -269,7 +346,7 @@
         <button class="btn" onclick="addInspector()">أضف البطاقة</button>
       </div>
       <div class="wide">
-        <span class="hint">الرقم الشخصي تضغط عليه في البطاقة بعد إضافتها. القائمة تُحفظ على جهازك فقط.</span>
+        <span class="hint">الرقم الشخصي والصورة تضغط عليهما في البطاقة بعد إضافتها. القائمة تُحفظ على جهازك فقط.</span>
       </div>
       <div class="wide msg" id="frmMsg"></div>
     </div>
@@ -285,13 +362,17 @@
   var K_PEOPLE = "qkbh.inspectors.people.v1";
   var K_PHOTOS = "qkbh.inspectors.photos.v1";
   var K_QIDS   = "qkbh.inspectors.qids.v1";
+  var K_SIG    = "qkbh.inspectors.sig.v1";
 
   var ISSUE_DATE  = "2026-12-09";
   var EXPIRY_DATE = "2027-12-09";
 
   var ORG_AR  = "قيمر وكاهي · شاي بوحمد";
   var ORG_SUB = "إدارة الجودة وسلامة الغذاء";
-  var ORG_EN  = "QUALITY & FOOD SAFETY";
+
+  /* مُصدِرُ البطاقة: اسمٌ ولقبٌ وظيفيّان يُطبعان على ظهر كل بطاقة */
+  var MGR_NAME  = "أنس حوتي";
+  var MGR_TITLE = "المدير المالي ومدير تطوير العلامة";
 
   var SITES = {
     both: "قيمر وكاهي · شاي بوحمد",
@@ -299,25 +380,25 @@
     bh:   "مطعم شاي بوحمد"
   };
 
-  /* الأسماءُ وحدَها هنا — لا رقمَ هويّةٍ ولا صورة. اقرأ التعليقَ في الرأس. */
+  /* الأسماءُ وحدَها هنا — لا رقمَ هويّةٍ ولا صورةٍ ولا إمضاء. */
   var SEED = [
     { id:"INS-001", ar:"أيمن مقدّم", en:"AYMEN MEGUEDDEM", site:"both" },
     { id:"INS-002", ar:"هيثم طويل",  en:"HAITHEM TOUIL",   site:"both" }
   ];
 
   var DUTIES = [
-    "دخول المطابخ والمخازن والثلاجات في أي وقت بدون إشعار مسبق.",
-    "قياس حرارة الثلاجات والمجمّدات، وأخذ عيّنات للفحص.",
-    "إيقاف أي صنف أو خطّ تحضير فوراً عند وجود خطر على الصحة.",
-    "تدقيق تواريخ الصلاحية والنظافة الشخصية والشهادات الصحية.",
-    "تحرير تقرير مخالفة ورفعه إلى الإدارة مباشرة."
+    "دخول المطابخ والمخازن والثلاجات في أي وقت بدون إشعار.",
+    "قياس حرارة الثلاجات والمجمّدات وأخذ عيّنات للفحص.",
+    "إيقاف أي صنف أو خطّ تحضير عند وجود خطر على الصحة.",
+    "تدقيق تواريخ الصلاحية والنظافة والشهادات الصحية.",
+    "تحرير تقرير مخالفة ورفعه إلى الإدارة."
   ];
 
   /* ---------------- الحالة والحفظ ---------------- */
   /* ⚠ قراءةٌ ساقطةٌ تُنتج نفسَ الفراغِ الذي تُنتجه «لا يوجد» حرفاً بحرف.
      فتُسجَّل علامةُ الفشلِ ويُمنع الكتابةُ فوق قائمةٍ لم تُقرأ. */
   var loadFailed = false;
-  var people = [], photos = {}, qids = {};
+  var people = [], photos = {}, qids = {}, sig = "";
 
   function readJSON(key, fallback){
     try{
@@ -333,10 +414,12 @@
     var p = readJSON(K_PEOPLE, null);
     var f = readJSON(K_PHOTOS, {});
     var q = readJSON(K_QIDS, {});
-    if(!p.ok || !f.ok || !q.ok) loadFailed = true;
+    var s = readJSON(K_SIG, "");
+    if(!p.ok || !f.ok || !q.ok || !s.ok) loadFailed = true;
     people = (p.ok && Array.isArray(p.value) && p.value.length) ? p.value : SEED.slice();
     photos = (f.ok && f.value && typeof f.value === "object") ? f.value : {};
     qids   = (q.ok && q.value && typeof q.value === "object") ? q.value : {};
+    sig    = (s.ok && typeof s.value === "string") ? s.value : "";
   }
 
   function write(key, value, label){
@@ -369,12 +452,6 @@
 
   function digits(s){ return String(s == null ? "" : s).replace(/\D/g,""); }
 
-  function fmtQid(q){
-    var d = digits(q);
-    if(d.length !== 11) return d;
-    return d.slice(0,2) + " " + d.slice(2,5) + " " + d.slice(5,8) + " " + d.slice(8);
-  }
-
   function fmtDate(iso){
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     return m ? (m[3] + "/" + m[2] + "/" + m[1]) : String(iso || "");
@@ -392,18 +469,20 @@
   /* ---------------- الرسم ---------------- */
   function frontCard(p){
     /* ترتيبُ الصورة: (1) ما اختاره المالكُ على هذا الجهاز، (2) صورةٌ مودعةٌ
-       في `badges/photos/<رقم البطاقة>.jpg` إن وُجدت، (3) نصُّ «اضغط لإضافة».
-       والمودعةُ تُرسم فوق النصّ، وإن لم تكن موجودةً تُحذف عند `onerror` —
-       فصورةٌ مفقودةٌ تترك فراغاً لا يُبلّغ عن نفسِه، والنصُّ يبقى ظاهراً. */
+       في `badges/photos/<رقم البطاقة>.jpg` إن وُجدت، (3) نصُّ «اضغط».
+       والمودعةُ تُنزَع عند `onerror` فيبقى النصُّ ظاهراً — صورةٌ مفقودةٌ
+       تترك فراغاً لا يُبلّغ عن نفسِه. */
     var img = photos[p.id];
     var photoInner = img
       ? '<img alt="" src="' + esc(img) + '">'
       : '<div class="ph">اضغط<br>لإضافة<br>الصورة</div>'
         + '<img class="repo" alt="" data-repo="1" src="photos/' + esc(p.id) + '.jpg">';
 
+    /* ⚠ الخاناتُ متّصلةٌ بلا فواصل: الفاصلُ يُنتج مجموعاتٍ تُرتَّب من
+       اليمينِ في السطرِ العربيّ، فيُقرأ الرقمُ مقلوباً وهو كاملٌ. */
     var qid = digits(qids[p.id]);
     var qidCell = qid
-      ? '<div class="v num">' + esc(fmtQid(qid)) + '</div>'
+      ? '<div class="v num">' + esc(qid) + '</div>'
       : '<div class="v empty">اضغط لإدخال الرقم</div>';
 
     return ''
@@ -414,7 +493,6 @@
     +     '<div class="org">'
     +       '<b>' + esc(ORG_AR) + '</b>'
     +       '<span class="sub">' + esc(ORG_SUB) + '</span>'
-    +       '<span class="en lat">' + esc(ORG_EN) + '</span>'
     +     '</div>'
     +   '</div>'
     +   '<div class="f-body">'
@@ -426,48 +504,61 @@
     +       '<div class="nm-ar">' + esc(p.ar) + '</div>'
     +       '<div class="nm-en lat">' + esc(p.en) + '</div>'
     +       '<div class="rule"></div>'
-    +       '<div class="fields">'
-    +         '<div class="qid span2" data-qid="' + esc(p.id) + '" title="اضغط لإدخال الرقم الشخصي">'
-    +           '<div class="k">الرقم الشخصي</div>' + qidCell
-    +         '</div>'
-    +         '<div><div class="k">رقم البطاقة</div>'
-    +           '<div class="v num lat">' + esc(p.id) + '</div></div>'
+    +       '<div class="qid" data-qid="' + esc(p.id) + '" title="اضغط لإدخال الرقم الشخصي">'
+    +         '<div class="k">الرقم الشخصي</div>' + qidCell
+    +       '</div>'
+    +       '<div class="dates">'
+    +         '<div><div class="k">صدرت</div>'
+    +           '<div class="v num">' + esc(fmtDate(ISSUE_DATE)) + '</div></div>'
     +         '<div><div class="k">سارية حتى</div>'
     +           '<div class="v num">' + esc(fmtDate(EXPIRY_DATE)) + '</div></div>'
     +       '</div>'
     +     '</div>'
     +   '</div>'
     +   '<div class="f-foot">'
-    +     '<span>' + esc(SITES[p.site] || SITES.both) + '</span>'
-    +     '<span class="micro lat">INSPECTOR &middot; MOH PROTOCOLS</span>'
+    +     '<span class="bno lat num">' + esc(p.id) + '</span>'
+    +     '<span>بطاقة داخلية · ' + esc(SITES[p.site] || SITES.both) + '</span>'
     +   '</div>'
     + '</div>';
   }
 
   function backCard(p){
     var items = DUTIES.map(function(d){ return '<li>' + esc(d) + '</li>'; }).join("");
+    var inkCell = sig
+      ? '<img alt="إمضاء ' + esc(MGR_NAME) + '" src="' + esc(sig) + '">'
+      : '<span class="none">مكان الإمضاء</span>';
+
     return ''
     + '<div class="card">'
     +   '<div class="guilloche"></div>'
     +   '<div class="b-top">'
     +     '<span>صلاحيات حامل البطاقة</span>'
-    +     '<span class="no num lat">' + esc(p.id) + '</span>'
+    +     '<span class="no lat num">' + esc(p.id) + '</span>'
     +   '</div>'
     +   '<div class="b-body">'
-    +     '<ol class="b-list">' + items + '</ol>'
-    +     '<div class="b-warn">'
-    +       'هذه البطاقة <b>لا تمنح</b> حاملها أي صلاحية على المال أو الدرج أو المخزون، '
-    +       'ولا تخوّله التوقيع باسم الإدارة. التفتيش يكون وفق بروتوكولات وزارة الصحة. '
+    +     '<div class="b-scope">'
+    +       '<b>بطاقة داخلية.</b> تُستعمل <b>داخل مطاعم قيمر وكاهي وشاي بوحمد فقط</b>، '
+    +       'ولا صلاحية لها في أي مكان آخر ولا تُعتبر تصريحاً من أي جهة حكومية. '
+    +       'ولا تمنح حاملها صلاحية على المال أو المخزون ولا التوقيع باسم الإدارة. '
     +       'البطاقة ملك المجموعة وتُسلَّم عند انتهاء العمل.'
     +     '</div>'
+    +     '<ol class="b-list">' + items + '</ol>'
     +     '<div class="b-sign">'
-    +       '<div class="sig"><div class="ln"></div><div class="lb">توقيع حامل البطاقة</div></div>'
-    +       '<div class="sig"><div class="ln"></div>'
-    +         '<div class="lb">الإدارة &middot; صدرت ' + esc(fmtDate(ISSUE_DATE)) + '</div></div>'
-    +       '<div class="stamp">الختم<br>الرسمي</div>'
+    +       '<div class="sig">'
+    +         '<div class="ink"></div>'
+    +         '<div class="ln"></div>'
+    +         '<div class="lb">توقيع حامل البطاقة</div>'
+    +       '</div>'
+    +       '<div class="sig mgr">'
+    +         '<div class="ink">' + inkCell + '</div>'
+    +         '<div class="ln"></div>'
+    +         '<div class="lb">' + esc(MGR_NAME) + '</div>'
+    +         '<div class="lb2">' + esc(MGR_TITLE) + '</div>'
+    +       '</div>'
+    +       '<div class="stamp">الختم</div>'
     +     '</div>'
     +   '</div>'
-    +   '<div class="b-foot lat">QAIMAR &amp; KAHI &middot; SHAI BU HAMAD &mdash; QUALITY &amp; FOOD SAFETY</div>'
+    +   '<div class="b-foot"></div>'
     + '</div>';
   }
 
@@ -477,11 +568,19 @@
 
     sheet.innerHTML = people.map(function(p){
       return ''
-      + '<div class="pair">'
-      +   '<div class="cardwrap">' + frontCard(p)
-      +     '<div class="cardlabel noprint">' + esc(p.ar) + ' — الوجه الأمامي</div></div>'
-      +   '<div class="cardwrap">' + backCard(p)
-      +     '<div class="cardlabel noprint">' + esc(p.ar) + ' — الوجه الخلفي</div></div>'
+      + '<div class="person" data-person="' + esc(p.id) + '">'
+      +   '<div class="head noprint">'
+      +     '<span class="who">' + esc(p.ar) + ' — ' + esc(p.id) + '</span>'
+      +     '<button class="btn sm" data-print="' + esc(p.id) + '">اطبع بطاقة ' + esc(p.ar) + ' وحدها</button>'
+      +     '<button class="btn sm ghost" data-photo="' + esc(p.id) + '">الصورة</button>'
+      +     '<button class="btn sm ghost" data-qid="' + esc(p.id) + '">الرقم الشخصي</button>'
+      +   '</div>'
+      +   '<div class="cards">'
+      +     '<div class="cardwrap">' + frontCard(p)
+      +       '<div class="cardlabel noprint">الوجه الأمامي</div></div>'
+      +     '<div class="cardwrap">' + backCard(p)
+      +       '<div class="cardlabel noprint">الوجه الخلفي</div></div>'
+      +   '</div>'
       + '</div>';
     }).join("");
 
@@ -491,12 +590,17 @@
     Array.prototype.forEach.call(sheet.querySelectorAll("[data-qid]"), function(el){
       el.addEventListener("click", function(){ askQid(el.getAttribute("data-qid")); });
     });
+    Array.prototype.forEach.call(sheet.querySelectorAll("[data-print]"), function(el){
+      el.addEventListener("click", function(){ printOne(el.getAttribute("data-print")); });
+    });
     /* صورةٌ مودعةٌ غيرُ موجودة: تُنزَع فيظهر نصُّ «اضغط لإضافة الصورة» */
     Array.prototype.forEach.call(sheet.querySelectorAll("img[data-repo]"), function(el){
       el.addEventListener("error", function(){
         if(el.parentNode) el.parentNode.removeChild(el);
       });
     });
+
+    renderSigStatus();
   }
 
   function personById(id){
@@ -512,7 +616,7 @@
     if(!p) return;
     var current = digits(qids[personId]);
     var typed = window.prompt("الرقم الشخصي لـ " + p.ar + " (11 رقم):", current);
-    if(typed === null) return;              // ضغط «إلغاء» — لا يُمسح المحفوظ
+    if(typed === null) return;              // «إلغاء» — لا يُمسح المحفوظ
     var d = digits(typed);
     if(d === ""){                            // أفرغها بنيّة المسح
       delete qids[personId];
@@ -529,6 +633,16 @@
 
   /* ---------------- الصورة ---------------- */
   function pickPhoto(personId){
+    pickFile(function(file){
+      shrink(file, function(dataUrl){
+        if(!dataUrl){ alert("ما قدرت أقرأ هذه الصورة. جرّب صورة ثانية."); return; }
+        photos[personId] = dataUrl;
+        if(write(K_PHOTOS, photos, "الصورة")) render();
+      });
+    });
+  }
+
+  function pickFile(onFile){
     var inp = document.createElement("input");
     inp.type = "file";
     inp.accept = "image/*";
@@ -537,17 +651,12 @@
     inp.addEventListener("change", function(){
       var file = inp.files && inp.files[0];
       if(inp.parentNode) inp.parentNode.removeChild(inp);
-      if(!file) return;
-      shrink(file, function(dataUrl){
-        if(!dataUrl){ alert("ما قدرت أقرأ هذه الصورة. جرّب صورة ثانية."); return; }
-        photos[personId] = dataUrl;
-        if(write(K_PHOTOS, photos, "الصورة")) render();
-      });
+      if(file) onFile(file);
     });
     inp.click();
   }
 
-  /* تصغيرٌ قبل الحفظ: 420×540 تكفي للطباعة على 19×24.5mm (≈550dpi)
+  /* تصغيرٌ قبل الحفظ: 420×540 تكفي للطباعة على 18.5×24mm (≈570dpi)
      وصورةُ الجوّالِ الأصليّةُ تملأ ذاكرةَ المتصفّحِ وتسقط الكتابة */
   function shrink(file, done){
     var fr = new FileReader();
@@ -574,6 +683,145 @@
     fr.readAsDataURL(file);
   }
 
+  /* ================= الإمضاءُ الإلكترونيّ ================= */
+  var pad = null, pctx = null, drawing = false, hasInk = false, lastX = 0, lastY = 0;
+
+  function initPad(){
+    pad = document.getElementById("sigPad");
+    if(!pad || !pad.getContext) return;
+    pctx = pad.getContext("2d");
+    pctx.lineWidth = 5;
+    pctx.lineCap = "round";
+    pctx.lineJoin = "round";
+    pctx.strokeStyle = "#0b1f17";
+
+    /* ⚠ `pointer*` لا `mouse*`/`touch*`: اللمسُ والماوسُ والقلمُ في نظامٍ
+       واحد. وخلطُ النظامَين على نفسِ اللوحِ يرسم خطَّين لكلِّ حركة. */
+    pad.addEventListener("pointerdown", function(ev){
+      ev.preventDefault();
+      drawing = true;
+      var pt = at(ev);
+      lastX = pt.x; lastY = pt.y;
+      // نقطةٌ واحدةٌ تُرسم أيضاً: ضغطةٌ بلا حركةٍ يجب أن تُترك أثراً
+      pctx.beginPath();
+      pctx.arc(lastX, lastY, pctx.lineWidth / 2, 0, Math.PI * 2);
+      pctx.fillStyle = "#0b1f17";
+      pctx.fill();
+      hasInk = true;
+      if(pad.setPointerCapture) { try{ pad.setPointerCapture(ev.pointerId); }catch(e){} }
+    });
+    pad.addEventListener("pointermove", function(ev){
+      if(!drawing) return;
+      ev.preventDefault();
+      var pt = at(ev);
+      pctx.beginPath();
+      pctx.moveTo(lastX, lastY);
+      pctx.lineTo(pt.x, pt.y);
+      pctx.stroke();
+      lastX = pt.x; lastY = pt.y;
+      hasInk = true;
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(t){
+      pad.addEventListener(t, function(){ drawing = false; });
+    });
+  }
+
+  function at(ev){
+    var r = pad.getBoundingClientRect();
+    // اللوحُ معروضٌ بعرضٍ أصغرَ من دقّتِه، فتُحوَّل الإحداثيّاتُ بالنسبة
+    return {
+      x: (ev.clientX - r.left) * (pad.width  / r.width),
+      y: (ev.clientY - r.top)  * (pad.height / r.height)
+    };
+  }
+
+  function clearPad(){
+    if(!pctx) return;
+    pctx.clearRect(0, 0, pad.width, pad.height);
+    hasInk = false;
+  }
+
+  /* يُقتطع الإمضاءُ على حدودِ الحبرِ فقط: بلا اقتطاعٍ يُحفظ مستطيلٌ
+     كبيرٌ أغلبُه فراغ، فيُرسم الإمضاءُ على البطاقةِ صغيراً لا يُقرأ */
+  function trimmed(){
+    var w = pad.width, h = pad.height;
+    var data;
+    try{ data = pctx.getImageData(0, 0, w, h).data; }
+    catch(e){ return null; }
+    var minX = w, minY = h, maxX = -1, maxY = -1;
+    for(var y = 0; y < h; y++){
+      for(var x = 0; x < w; x++){
+        if(data[(y * w + x) * 4 + 3] > 12){
+          if(x < minX) minX = x;
+          if(x > maxX) maxX = x;
+          if(y < minY) minY = y;
+          if(y > maxY) maxY = y;
+        }
+      }
+    }
+    if(maxX < 0) return null;
+    var padpx = 10;
+    minX = Math.max(0, minX - padpx); minY = Math.max(0, minY - padpx);
+    maxX = Math.min(w - 1, maxX + padpx); maxY = Math.min(h - 1, maxY + padpx);
+    var cw = maxX - minX + 1, ch = maxY - minY + 1;
+    var out = document.createElement("canvas");
+    out.width = cw; out.height = ch;
+    out.getContext("2d").drawImage(pad, minX, minY, cw, ch, 0, 0, cw, ch);
+    try{ return out.toDataURL("image/png"); }catch(e){ return null; }
+  }
+
+  function saveSig(){
+    if(!pctx){ alert("لوح الإمضاء ما فتح. حدّث الصفحة."); return; }
+    if(!hasInk){ alert("امضِ على المستطيل أولاً."); return; }
+    var url = trimmed();
+    if(!url){ alert("اللوح فاضي — ما لقيت إمضاء."); return; }
+    sig = url;
+    if(write(K_SIG, sig, "الإمضاء")) render();
+  }
+
+  function uploadSig(){
+    pickFile(function(file){
+      var fr = new FileReader();
+      fr.onerror = function(){ alert("ما قدرت أقرأ الصورة."); };
+      fr.onload = function(){
+        var im = new Image();
+        im.onerror = function(){ alert("ما قدرت أقرأ الصورة."); };
+        im.onload = function(){
+          try{
+            var TH = 220;                       // ارتفاعٌ يكفي الطباعة
+            var sc = Math.min(1, TH / im.height);
+            var cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(im.width * sc));
+            cv.height = Math.max(1, Math.round(im.height * sc));
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            sig = cv.toDataURL("image/png");
+            if(write(K_SIG, sig, "الإمضاء")) render();
+          }catch(e){ alert("ما قدرت أحوّل الصورة."); }
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function removeSig(){
+    if(!sig){ alert("ما فيه إمضاء محفوظ."); return; }
+    if(!confirm("أحذف الإمضاء المحفوظ على هذا الجهاز؟")) return;
+    sig = "";
+    if(write(K_SIG, sig, "الإمضاء")) render();
+  }
+
+  function renderSigStatus(){
+    var box = document.getElementById("sigNow");
+    if(!box) return;
+    if(sig){
+      box.innerHTML = 'الإمضاء المحفوظ الآن (ينطبع على كل البطاقات):'
+                    + '<img alt="الإمضاء المحفوظ" src="' + esc(sig) + '">';
+    }else{
+      box.textContent = "ما فيه إمضاء محفوظ — ظهر البطاقة يطبع سطراً فاضياً تمضي عليه بالقلم.";
+    }
+  }
+
   /* ---------------- إضافة مفتش ---------------- */
   function addInspector(){
     var ar   = (document.getElementById("inAr").value || "").trim();
@@ -592,25 +840,55 @@
 
     document.getElementById("inAr").value = "";
     document.getElementById("inEn").value = "";
-    say("تمّت الإضافة (" + row.id + "). بطاقته ظهرت بالأسفل — اضغط على الصورة والرقم الشخصي.", false);
+    say("تمّت الإضافة (" + row.id + "). بطاقته ظهرت بالأسفل — اضغط «الصورة» و«الرقم الشخصي».", false);
     render();
   }
 
   function clearLocal(){
-    if(!confirm("أمسح كل الصور والأرقام الشخصية المحفوظة على هذا الجهاز؟")) return;
-    photos = {}; qids = {};
+    if(!confirm("أمسح الصور والأرقام الشخصية والإمضاء المحفوظة على هذا الجهاز؟")) return;
+    photos = {}; qids = {}; sig = "";
     write(K_PHOTOS, photos, "الصور");
     write(K_QIDS, qids, "الأرقام");
+    write(K_SIG, sig, "الإمضاء");
     render();
   }
 
+  /* ---------------- الطباعة ---------------- */
   function printAll(){ window.print(); }
+
+  /* ⚠ العلامةُ تُنزَّل دائماً في `afterprint`/`setTimeout`: لو بقيت موضوعةً
+     لصارت بقيّةُ البطاقاتِ مخفيّةً في كلِّ طباعةٍ بعدها بلا سببٍ ظاهر. */
+  function printOne(personId){
+    var sheet = document.getElementById("sheet");
+    var target = sheet && sheet.querySelector('.person[data-person="' + personId + '"]');
+    if(!target){ window.print(); return; }
+
+    var cleaned = false;
+    function cleanup(){
+      if(cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("print-one");
+      target.classList.remove("print-me");
+      window.removeEventListener("afterprint", cleanup);
+    }
+
+    document.body.classList.add("print-one");
+    target.classList.add("print-me");
+    window.addEventListener("afterprint", cleanup);
+    try{ window.print(); }
+    finally{ setTimeout(cleanup, 1500); }
+  }
 
   window.addInspector = addInspector;
   window.clearLocal   = clearLocal;
   window.printAll     = printAll;
+  window.saveSig      = saveSig;
+  window.clearPad     = clearPad;
+  window.uploadSig    = uploadSig;
+  window.removeSig    = removeSig;
 
   load();
+  initPad();
   render();
 })();
 </script>
