@@ -144,6 +144,7 @@
     display:flex;align-items:center;justify-content:center;
   }
   .photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo img.repo{position:absolute;inset:0;}
   .photo .ph{font-size:2.1mm;color:#8b9f97;text-align:center;line-height:1.6;padding:1mm;}
   .photo:after{
     content:"";position:absolute;inset-block-end:0;inset-inline:0;height:1.1mm;
@@ -390,10 +391,15 @@
 
   /* ---------------- الرسم ---------------- */
   function frontCard(p){
+    /* ترتيبُ الصورة: (1) ما اختاره المالكُ على هذا الجهاز، (2) صورةٌ مودعةٌ
+       في `badges/photos/<رقم البطاقة>.jpg` إن وُجدت، (3) نصُّ «اضغط لإضافة».
+       والمودعةُ تُرسم فوق النصّ، وإن لم تكن موجودةً تُحذف عند `onerror` —
+       فصورةٌ مفقودةٌ تترك فراغاً لا يُبلّغ عن نفسِه، والنصُّ يبقى ظاهراً. */
     var img = photos[p.id];
     var photoInner = img
       ? '<img alt="" src="' + esc(img) + '">'
-      : '<div class="ph">اضغط<br>لإضافة<br>الصورة</div>';
+      : '<div class="ph">اضغط<br>لإضافة<br>الصورة</div>'
+        + '<img class="repo" alt="" data-repo="1" src="photos/' + esc(p.id) + '.jpg">';
 
     var qid = digits(qids[p.id]);
     var qidCell = qid
@@ -484,6 +490,12 @@
     });
     Array.prototype.forEach.call(sheet.querySelectorAll("[data-qid]"), function(el){
       el.addEventListener("click", function(){ askQid(el.getAttribute("data-qid")); });
+    });
+    /* صورةٌ مودعةٌ غيرُ موجودة: تُنزَع فيظهر نصُّ «اضغط لإضافة الصورة» */
+    Array.prototype.forEach.call(sheet.querySelectorAll("img[data-repo]"), function(el){
+      el.addEventListener("error", function(){
+        if(el.parentNode) el.parentNode.removeChild(el);
+      });
     });
   }
 
