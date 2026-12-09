@@ -83,6 +83,9 @@ jobs:
           cp -a index.html menu.html _site/
           cp -a assets _site/
           cp -a en _site/
+          # صفحةُ بطاقاتِ المفتشين: غيرُ مربوطةٍ بأيِّ قائمةٍ في الموقع
+          # (أداةُ إدارةٍ لا صفحةُ زوّار)، ولا تحمل رقمَ هويّةِ أحدٍ ولا صورتَه
+          cp -a badges _site/
           cp -a .nojekyll _site/ 2>/dev/null || true
           # علامةٌ نصّيّةٌ يبحث عنها المالك بـCtrl+F ليتأكّد أنّ المنشورَ
           # هو الأحدث — «دُمج» لا يعني «وصل»
@@ -104,6 +107,22 @@ jobs:
           test -f _site/menu.html || { echo "::error::لا menu.html في _site"; fail=1; }
           test -f _site/en/index.html || { echo "::error::لا en/index.html"; fail=1; }
           test -d _site/assets/fonts || { echo "::error::لا خطوط — العربيّة ستُرسم بخطّ النظام"; fail=1; }
+          test -f _site/badges/index.html || { echo "::error::لا badges/index.html في _site"; fail=1; }
+
+          # ⚠ حارسُ الخصوصيّة: صفحةُ البطاقاتِ تُنشَر على رابطٍ عامّ. رقمُ
+          # الهويّةِ مع الاسمِ الكاملِ بابُ انتحالِ شخصيّة، وصورةُ الموظّفِ
+          # بيانُه لا بيانُ المطعم. فيُفحَص **الناتجُ** لا النيّة: لا رقمَ من
+          # 11 خانةً ولا صورةً مُدمجةً. الرقمُ والصورةُ يُدخلهما المالكُ على
+          # جهازِه ويُحفظان في localStorage وحدَه.
+          if grep -nEq '[0-9]{11}' _site/badges/index.html; then
+            echo "::error::_site/badges/index.html فيه رقمٌ من 11 خانة — رقمُ هويّةٍ لا يُنشَر"
+            grep -nE '[0-9]{11}' _site/badges/index.html | head -5
+            fail=1
+          fi
+          if grep -nq 'data:image' _site/badges/index.html; then
+            echo "::error::_site/badges/index.html فيه صورةٌ مُدمجة — صورُ الموظّفين لا تُنشَر"
+            fail=1
+          fi
           exit $fail
 
       - uses: actions/configure-pages@v5

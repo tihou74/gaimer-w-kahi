@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>بطاقات المفتشين — الجودة وسلامة الغذاء</title>
+
+<!--
+  صفحةُ بطاقاتِ المفتشين.
+
+  ⚠ لماذا **لا يوجد رقمٌ شخصيٌّ ولا صورةٌ** مكتوبةً في هذا الملفّ:
+  هذه الصفحةُ تُنشَر على GitHub Pages، أي أنّ أيَّ أحدٍ في الدنيا يقدر
+  أن يفتحها. ورقمُ الهويّةِ مع الاسمِ الكاملِ بابُ انتحالِ شخصيّة، وهو
+  بيانُ الموظّفِ لا بيانُ المطعم — ولم يوافق أحدٌ على نشرِه.
+  فالرقمُ والصورةُ يُدخلهما المالكُ بضغطةٍ على بطاقته، ويُحفظان في
+  `localStorage` على **جهازه وحدَه**، ويُطبعان كاملين. لا شيءَ منهما
+  يصل إلى المستودعِ ولا إلى الشبكة.
+-->
+
+<style>
+  /* خطوطُ المستودعِ نفسُها: لا طلبَ خارجيّ. شبكةُ المطعمِ تتذبذب،
+     وخطٌّ من خادمٍ آخر يُرسم بخطِّ النظامِ في أسوأ وقت */
+  @font-face{
+    font-family:'Noto Kufi Arabic';
+    src:url('../assets/fonts/NotoKufiArabic-Regular.ttf') format('truetype');
+    font-weight:400;font-display:swap;
+  }
+  @font-face{
+    font-family:'Noto Kufi Arabic';
+    src:url('../assets/fonts/NotoKufiArabic-Medium.ttf') format('truetype');
+    font-weight:500;font-display:swap;
+  }
+  @font-face{
+    font-family:'Noto Kufi Arabic';
+    src:url('../assets/fonts/NotoKufiArabic-SemiBold.ttf') format('truetype');
+    font-weight:600;font-display:swap;
+  }
+
+  :root{
+    --ink:#0b1f17;
+    --green:#0d4f36;
+    --green-d:#06301f;
+    --green-l:#14714c;
+    --gold:#c09a3e;
+    --gold-l:#e8d79e;
+    --muted:#5d6f66;
+    --line:#d7e1db;
+    --card-w:85.6mm;
+    --card-h:53.98mm;
+  }
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;
+    font-weight:400;background:#eceff0;color:var(--ink);
+  }
+  /* أرقامٌ جدوليّةٌ: بلا هذا لا تتراصفُ خاناتُ الرقمِ الشخصيّ */
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;}
+  .lat{font-family:'Segoe UI',Arial,Helvetica,sans-serif;}
+
+  /* ============ شاشةُ التحكّم (لا تُطبع) ============ */
+  .ui{max-width:880px;margin:0 auto;padding:20px 14px 4px;}
+  .ui h1{font-size:19px;font-weight:600;margin:0 0 10px;color:var(--green-d);}
+  .steps{margin:0 0 16px;padding:0;list-style:none;font-size:14px;line-height:2;}
+  .steps li{display:flex;gap:8px;align-items:flex-start;}
+  .steps b.n{
+    flex:0 0 22px;height:22px;margin-top:6px;border-radius:50%;background:var(--green);
+    color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600;
+  }
+  .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .btn{
+    border:1px solid var(--green);background:var(--green);color:#fff;font-family:inherit;
+    font-size:15px;font-weight:600;padding:12px 18px;border-radius:10px;cursor:pointer;
+  }
+  .btn.ghost{background:#fff;color:var(--green);}
+  .note{
+    background:#fff8e8;border:1px solid var(--gold);border-radius:10px;
+    padding:10px 14px;font-size:13px;line-height:1.8;margin:0 0 16px;color:#5a4414;
+  }
+  details.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 20px;}
+  details.box summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--green-d);}
+  .frm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .frm label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+  .frm input,.frm select{
+    width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;
+    font-family:inherit;font-size:15px;background:#fff;
+  }
+  .frm .wide{grid-column:1 / -1;}
+  .msg{font-size:13px;margin-top:6px;min-height:18px;line-height:1.6;}
+  .msg.err{color:#9d2a1e;font-weight:600;}
+  .msg.ok{color:var(--green);font-weight:600;}
+  .hint{font-size:12px;color:var(--muted);}
+
+  /* ============ البطاقات ============ */
+  .sheet{max-width:880px;margin:0 auto;padding:0 14px 44px;}
+  .pair{
+    display:flex;flex-wrap:wrap;gap:9mm;justify-content:center;
+    margin-bottom:11mm;padding-bottom:9mm;border-bottom:1px dashed #c2cfc9;
+  }
+  .pair:last-child{border-bottom:0;}
+  .cardwrap{display:flex;flex-direction:column;}
+  .cardlabel{width:var(--card-w);margin-top:2mm;text-align:center;font-size:11px;color:var(--muted);}
+
+  .card{
+    position:relative;width:var(--card-w);height:var(--card-h);background:#fff;
+    border-radius:3.2mm;overflow:hidden;border:.3mm solid #c3d0ca;
+    box-shadow:0 2px 12px rgba(6,48,31,.16);
+  }
+  /* نقشٌ أمنيٌّ خفيف: يصعّب التصويرَ والتقليدَ ويعطي شكلاً رسميّاً */
+  .guilloche{
+    position:absolute;inset:0;pointer-events:none;opacity:.55;
+    background:
+      repeating-radial-gradient(circle at 14% 118%, rgba(13,79,54,.09) 0 .3mm, transparent .3mm 1.45mm),
+      repeating-linear-gradient(118deg, rgba(192,154,62,.11) 0 .22mm, transparent .22mm 1.8mm);
+  }
+
+  /* ---- الوجه الأمامي ---- */
+  .f-top{
+    height:11.6mm;padding:0 3.2mm;display:flex;align-items:center;gap:2.3mm;
+    background:linear-gradient(102deg,var(--green-d),var(--green-l) 72%,var(--green));
+    color:#fff;position:relative;
+  }
+  .f-top:after{
+    content:"";position:absolute;inset-block-end:0;inset-inline:0;height:.65mm;
+    background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold));
+  }
+  .crest{
+    flex:0 0 8mm;width:8mm;height:8mm;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#fff,#e8eeeb 62%,#ccd9d2);
+    border:.35mm solid var(--gold);color:var(--green-d);
+    display:flex;align-items:center;justify-content:center;
+    font-size:2.6mm;font-weight:600;line-height:1.05;text-align:center;letter-spacing:-.2px;
+  }
+  .f-top .org{min-width:0;}
+  .f-top .org b{display:block;font-size:3mm;font-weight:600;line-height:1.2;white-space:nowrap;}
+  .f-top .org .sub{display:block;font-size:2.05mm;opacity:.9;line-height:1.35;white-space:nowrap;}
+  .f-top .org .en{display:block;font-size:1.7mm;letter-spacing:.5px;opacity:.72;white-space:nowrap;}
+
+  .f-body{display:flex;gap:2.9mm;padding:2.5mm 3.2mm 0;height:33.5mm;}
+  .photo{
+    position:relative;flex:0 0 19mm;width:19mm;height:24.5mm;border-radius:1.5mm;overflow:hidden;
+    background:#f0f4f2;border:.3mm solid var(--line);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo img.repo{position:absolute;inset:0;}
+  .photo .ph{font-size:2.1mm;color:#8b9f97;text-align:center;line-height:1.6;padding:1mm;}
+  .photo:after{
+    content:"";position:absolute;inset-block-end:0;inset-inline:0;height:1.1mm;
+    background:linear-gradient(90deg,var(--green),var(--gold));
+  }
+  .f-info{flex:1;min-width:0;}
+  .role{
+    display:inline-block;background:var(--green-d);color:#fff;border-radius:.9mm;
+    padding:.85mm 1.8mm;font-size:2.1mm;font-weight:500;line-height:1.2;margin-bottom:1.5mm;
+  }
+  .nm-ar{font-size:4.4mm;font-weight:600;line-height:1.25;color:var(--green-d);}
+  .nm-en{
+    font-size:2.25mm;font-weight:600;letter-spacing:1px;color:var(--muted);
+    margin-top:.6mm;text-transform:uppercase;
+  }
+  .rule{height:.22mm;background:var(--line);margin:1.8mm 0 1.6mm;}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm;}
+  .fields .k{font-size:1.85mm;color:var(--muted);line-height:1.3;}
+  .fields .v{font-size:2.6mm;font-weight:500;line-height:1.35;color:var(--ink);}
+  .fields .span2{grid-column:1 / -1;}
+  .qid{cursor:pointer;}
+  .qid .v{font-size:3.4mm;font-weight:600;letter-spacing:1.2px;}
+  .qid .v.empty{font-size:2.2mm;font-weight:400;color:#9aa8a2;letter-spacing:0;}
+
+  .f-foot{
+    position:absolute;inset-block-end:0;inset-inline:0;height:5.2mm;padding:0 3.2mm;
+    background:var(--green-d);color:rgba(255,255,255,.75);
+    display:flex;align-items:center;justify-content:space-between;font-size:1.85mm;
+  }
+  .f-foot .micro{font-size:1.5mm;opacity:.68;letter-spacing:.6px;}
+
+  /* ---- الوجه الخلفي ---- */
+  .b-top{
+    height:6.8mm;padding:0 3.2mm;background:var(--green-d);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;font-size:2.4mm;font-weight:500;
+  }
+  .b-top .no{font-size:2.2mm;opacity:.85;}
+  .b-body{padding:2.3mm 3.2mm;height:42.3mm;display:flex;flex-direction:column;}
+  .b-list{margin:0;padding-inline-start:3.4mm;}
+  .b-list li{font-size:2.02mm;line-height:1.55;margin-bottom:.4mm;}
+  .b-warn{
+    margin-top:1.3mm;background:#fdf7e8;border:.28mm solid var(--gold);border-radius:.9mm;
+    padding:1mm 1.5mm;font-size:1.85mm;line-height:1.45;color:#5a4414;
+  }
+  .b-sign{margin-top:auto;display:flex;align-items:flex-end;gap:2.4mm;}
+  .sig{flex:1;}
+  .sig .ln{height:.22mm;background:#9cb0a7;margin-bottom:.7mm;}
+  .sig .lb{font-size:1.75mm;color:var(--muted);line-height:1.3;}
+  .stamp{
+    flex:0 0 12.5mm;width:12.5mm;height:12.5mm;border-radius:50%;
+    border:.35mm dashed #9cb0a7;color:#9cb0a7;font-size:1.65mm;text-align:center;line-height:1.3;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .b-foot{
+    position:absolute;inset-block-end:0;inset-inline:0;height:3.8mm;background:var(--gold);
+    color:#3a2c07;display:flex;align-items:center;justify-content:center;
+    font-size:1.55mm;letter-spacing:.5px;font-weight:600;
+  }
+
+  /* ============ الطباعة ============ */
+  @page{size:A4;margin:12mm;}
+  @media print{
+    body{background:#fff;}
+    .noprint{display:none !important;}
+    .sheet{max-width:none;padding:0;}
+    .pair{
+      border:0;margin:0 0 7mm;padding:0;gap:6mm;
+      justify-content:flex-start;break-inside:avoid;page-break-inside:avoid;
+    }
+    .cardlabel{display:none;}
+    .card{box-shadow:none;border:.2mm solid #9cb0a7;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ui noprint">
+  <h1>بطاقات مفتشي النظافة وسلامة الغذاء</h1>
+
+  <ul class="steps">
+    <li><b class="n">1</b><span>اضغط على <b>مربّع الصورة</b> في البطاقة واختر صورة الشخص.</span></li>
+    <li><b class="n">2</b><span>اضغط على <b>الرقم الشخصي</b> واكتبه (11 رقم).</span></li>
+    <li><b class="n">3</b><span>اضغط <b>طباعة</b>. كل مفتش له وجهان: أمامي وخلفي.</span></li>
+  </ul>
+
+  <div class="bar">
+    <button class="btn" onclick="printAll()">طباعة / حفظ PDF</button>
+    <button class="btn ghost" onclick="clearLocal()">مسح الصور والأرقام من هذا الجهاز</button>
+  </div>
+
+  <p class="note">
+    <b>الصورة والرقم الشخصي محفوظان على هذا الجهاز وحده.</b>
+    هذا الرابط مفتوح على الإنترنت، فما حطّينا فيه رقم هوية أحد ولا صورته —
+    رقم الهوية مع الاسم الكامل يُستغَل في انتحال الشخصية.
+    يعني: لازم تدخلهما مرة واحدة على الجهاز الذي تطبع منه.
+    <br>
+    مقاس البطاقة قياسي (85.6 × 54 ملم) مثل بطاقة البنك، أي محل طباعة يعرفه.
+    الطباعة من الكمبيوتر أنظف من الجوال.
+  </p>
+
+  <details class="box">
+    <summary>إضافة مفتش جديد</summary>
+    <div class="frm">
+      <div>
+        <label>الاسم بالعربي</label>
+        <input id="inAr" placeholder="مثال: محمد علي">
+      </div>
+      <div>
+        <label>الاسم بالإنجليزي</label>
+        <input id="inEn" class="lat" placeholder="MOHAMMED ALI">
+      </div>
+      <div>
+        <label>المطعم</label>
+        <select id="inSite">
+          <option value="both">المطعمين</option>
+          <option value="qk">قيمر وكاهي</option>
+          <option value="bh">شاي بوحمد</option>
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn" onclick="addInspector()">أضف البطاقة</button>
+      </div>
+      <div class="wide">
+        <span class="hint">الرقم الشخصي تضغط عليه في البطاقة بعد إضافتها. القائمة تُحفظ على جهازك فقط.</span>
+      </div>
+      <div class="wide msg" id="frmMsg"></div>
+    </div>
+  </details>
+</div>
+
+<div class="sheet" id="sheet"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var K_PEOPLE = "qkbh.inspectors.people.v1";
+  var K_PHOTOS = "qkbh.inspectors.photos.v1";
+  var K_QIDS   = "qkbh.inspectors.qids.v1";
+
+  var ISSUE_DATE  = "2026-12-09";
+  var EXPIRY_DATE = "2027-12-09";
+
+  var ORG_AR  = "قيمر وكاهي · شاي بوحمد";
+  var ORG_SUB = "إدارة الجودة وسلامة الغذاء";
+  var ORG_EN  = "QUALITY & FOOD SAFETY";
+
+  var SITES = {
+    both: "قيمر وكاهي · شاي بوحمد",
+    qk:   "مطعم قيمر وكاهي",
+    bh:   "مطعم شاي بوحمد"
+  };
+
+  /* الأسماءُ وحدَها هنا — لا رقمَ هويّةٍ ولا صورة. اقرأ التعليقَ في الرأس. */
+  var SEED = [
+    { id:"INS-001", ar:"أيمن مقدّم", en:"AYMEN MEGUEDDEM", site:"both" },
+    { id:"INS-002", ar:"هيثم طويل",  en:"HAITHEM TOUIL",   site:"both" }
+  ];
+
+  var DUTIES = [
+    "دخول المطابخ والمخازن والثلاجات في أي وقت بدون إشعار مسبق.",
+    "قياس حرارة الثلاجات والمجمّدات، وأخذ عيّنات للفحص.",
+    "إيقاف أي صنف أو خطّ تحضير فوراً عند وجود خطر على الصحة.",
+    "تدقيق تواريخ الصلاحية والنظافة الشخصية والشهادات الصحية.",
+    "تحرير تقرير مخالفة ورفعه إلى الإدارة مباشرة."
+  ];
+
+  /* ---------------- الحالة والحفظ ---------------- */
+  /* ⚠ قراءةٌ ساقطةٌ تُنتج نفسَ الفراغِ الذي تُنتجه «لا يوجد» حرفاً بحرف.
+     فتُسجَّل علامةُ الفشلِ ويُمنع الكتابةُ فوق قائمةٍ لم تُقرأ. */
+  var loadFailed = false;
+  var people = [], photos = {}, qids = {};
+
+  function readJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(raw === null) return { ok:true, value:fallback };
+      return { ok:true, value:JSON.parse(raw) };
+    }catch(e){
+      return { ok:false, value:fallback };
+    }
+  }
+
+  function load(){
+    var p = readJSON(K_PEOPLE, null);
+    var f = readJSON(K_PHOTOS, {});
+    var q = readJSON(K_QIDS, {});
+    if(!p.ok || !f.ok || !q.ok) loadFailed = true;
+    people = (p.ok && Array.isArray(p.value) && p.value.length) ? p.value : SEED.slice();
+    photos = (f.ok && f.value && typeof f.value === "object") ? f.value : {};
+    qids   = (q.ok && q.value && typeof q.value === "object") ? q.value : {};
+  }
+
+  function write(key, value, label){
+    if(loadFailed){
+      alert("ما قدرت أقرأ المحفوظ على هذا الجهاز، فما أكتب فوقه. حدّث الصفحة وجرّب مرة ثانية.");
+      return false;
+    }
+    try{
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    }catch(e){
+      alert("ما قدرت أحفظ " + label + " على الجهاز. إذا كانت صورة، جرّب صورة أصغر.");
+      return false;
+    }
+  }
+
+  function say(text, isErr){
+    var el = document.getElementById("frmMsg");
+    if(!el) return;
+    el.textContent = text;
+    el.className = "msg " + (isErr ? "err" : "ok");
+  }
+
+  /* ---------------- أدوات ---------------- */
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function digits(s){ return String(s == null ? "" : s).replace(/\D/g,""); }
+
+  function fmtQid(q){
+    var d = digits(q);
+    if(d.length !== 11) return d;
+    return d.slice(0,2) + " " + d.slice(2,5) + " " + d.slice(5,8) + " " + d.slice(8);
+  }
+
+  function fmtDate(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? (m[3] + "/" + m[2] + "/" + m[1]) : String(iso || "");
+  }
+
+  function nextId(){
+    var max = 0;
+    people.forEach(function(p){
+      var m = /^INS-(\d+)$/.exec(String(p.id || ""));
+      if(m){ var n = parseInt(m[1], 10); if(n > max) max = n; }
+    });
+    return "INS-" + String(max + 1).padStart(3, "0");
+  }
+
+  /* ---------------- الرسم ---------------- */
+  function frontCard(p){
+    /* ترتيبُ الصورة: (1) ما اختاره المالكُ على هذا الجهاز، (2) صورةٌ مودعةٌ
+       في `badges/photos/<رقم البطاقة>.jpg` إن وُجدت، (3) نصُّ «اضغط لإضافة».
+       والمودعةُ تُرسم فوق النصّ، وإن لم تكن موجودةً تُحذف عند `onerror` —
+       فصورةٌ مفقودةٌ تترك فراغاً لا يُبلّغ عن نفسِه، والنصُّ يبقى ظاهراً. */
+    var img = photos[p.id];
+    var photoInner = img
+      ? '<img alt="" src="' + esc(img) + '">'
+      : '<div class="ph">اضغط<br>لإضافة<br>الصورة</div>'
+        + '<img class="repo" alt="" data-repo="1" src="photos/' + esc(p.id) + '.jpg">';
+
+    var qid = digits(qids[p.id]);
+    var qidCell = qid
+      ? '<div class="v num">' + esc(fmtQid(qid)) + '</div>'
+      : '<div class="v empty">اضغط لإدخال الرقم</div>';
+
+    return ''
+    + '<div class="card">'
+    +   '<div class="guilloche"></div>'
+    +   '<div class="f-top">'
+    +     '<div class="crest">QK<br>BH</div>'
+    +     '<div class="org">'
+    +       '<b>' + esc(ORG_AR) + '</b>'
+    +       '<span class="sub">' + esc(ORG_SUB) + '</span>'
+    +       '<span class="en lat">' + esc(ORG_EN) + '</span>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="f-body">'
+    +     '<div class="photo" data-photo="' + esc(p.id) + '" title="اضغط لإضافة الصورة">'
+    +       photoInner
+    +     '</div>'
+    +     '<div class="f-info">'
+    +       '<div class="role">مفتش النظافة وسلامة الغذاء</div>'
+    +       '<div class="nm-ar">' + esc(p.ar) + '</div>'
+    +       '<div class="nm-en lat">' + esc(p.en) + '</div>'
+    +       '<div class="rule"></div>'
+    +       '<div class="fields">'
+    +         '<div class="qid span2" data-qid="' + esc(p.id) + '" title="اضغط لإدخال الرقم الشخصي">'
+    +           '<div class="k">الرقم الشخصي</div>' + qidCell
+    +         '</div>'
+    +         '<div><div class="k">رقم البطاقة</div>'
+    +           '<div class="v num lat">' + esc(p.id) + '</div></div>'
+    +         '<div><div class="k">سارية حتى</div>'
+    +           '<div class="v num">' + esc(fmtDate(EXPIRY_DATE)) + '</div></div>'
+    +       '</div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="f-foot">'
+    +     '<span>' + esc(SITES[p.site] || SITES.both) + '</span>'
+    +     '<span class="micro lat">INSPECTOR &middot; MOH PROTOCOLS</span>'
+    +   '</div>'
+    + '</div>';
+  }
+
+  function backCard(p){
+    var items = DUTIES.map(function(d){ return '<li>' + esc(d) + '</li>'; }).join("");
+    return ''
+    + '<div class="card">'
+    +   '<div class="guilloche"></div>'
+    +   '<div class="b-top">'
+    +     '<span>صلاحيات حامل البطاقة</span>'
+    +     '<span class="no num lat">' + esc(p.id) + '</span>'
+    +   '</div>'
+    +   '<div class="b-body">'
+    +     '<ol class="b-list">' + items + '</ol>'
+    +     '<div class="b-warn">'
+    +       'هذه البطاقة <b>لا تمنح</b> حاملها أي صلاحية على المال أو الدرج أو المخزون، '
+    +       'ولا تخوّله التوقيع باسم الإدارة. التفتيش يكون وفق بروتوكولات وزارة الصحة. '
+    +       'البطاقة ملك المجموعة وتُسلَّم عند انتهاء العمل.'
+    +     '</div>'
+    +     '<div class="b-sign">'
+    +       '<div class="sig"><div class="ln"></div><div class="lb">توقيع حامل البطاقة</div></div>'
+    +       '<div class="sig"><div class="ln"></div>'
+    +         '<div class="lb">الإدارة &middot; صدرت ' + esc(fmtDate(ISSUE_DATE)) + '</div></div>'
+    +       '<div class="stamp">الختم<br>الرسمي</div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div class="b-foot lat">QAIMAR &amp; KAHI &middot; SHAI BU HAMAD &mdash; QUALITY &amp; FOOD SAFETY</div>'
+    + '</div>';
+  }
+
+  function render(){
+    var sheet = document.getElementById("sheet");
+    if(!sheet) return;
+
+    sheet.innerHTML = people.map(function(p){
+      return ''
+      + '<div class="pair">'
+      +   '<div class="cardwrap">' + frontCard(p)
+      +     '<div class="cardlabel noprint">' + esc(p.ar) + ' — الوجه الأمامي</div></div>'
+      +   '<div class="cardwrap">' + backCard(p)
+      +     '<div class="cardlabel noprint">' + esc(p.ar) + ' — الوجه الخلفي</div></div>'
+      + '</div>';
+    }).join("");
+
+    Array.prototype.forEach.call(sheet.querySelectorAll("[data-photo]"), function(el){
+      el.addEventListener("click", function(){ pickPhoto(el.getAttribute("data-photo")); });
+    });
+    Array.prototype.forEach.call(sheet.querySelectorAll("[data-qid]"), function(el){
+      el.addEventListener("click", function(){ askQid(el.getAttribute("data-qid")); });
+    });
+    /* صورةٌ مودعةٌ غيرُ موجودة: تُنزَع فيظهر نصُّ «اضغط لإضافة الصورة» */
+    Array.prototype.forEach.call(sheet.querySelectorAll("img[data-repo]"), function(el){
+      el.addEventListener("error", function(){
+        if(el.parentNode) el.parentNode.removeChild(el);
+      });
+    });
+  }
+
+  function personById(id){
+    for(var i = 0; i < people.length; i++){
+      if(String(people[i].id) === String(id)) return people[i];
+    }
+    return null;
+  }
+
+  /* ---------------- الرقم الشخصي ---------------- */
+  function askQid(personId){
+    var p = personById(personId);
+    if(!p) return;
+    var current = digits(qids[personId]);
+    var typed = window.prompt("الرقم الشخصي لـ " + p.ar + " (11 رقم):", current);
+    if(typed === null) return;              // ضغط «إلغاء» — لا يُمسح المحفوظ
+    var d = digits(typed);
+    if(d === ""){                            // أفرغها بنيّة المسح
+      delete qids[personId];
+      if(write(K_QIDS, qids, "الرقم")) render();
+      return;
+    }
+    if(d.length !== 11){
+      alert("الرقم الشخصي 11 رقم. أنت كتبت " + d.length + ".");
+      return;
+    }
+    qids[personId] = d;
+    if(write(K_QIDS, qids, "الرقم")) render();
+  }
+
+  /* ---------------- الصورة ---------------- */
+  function pickPhoto(personId){
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.style.display = "none";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", function(){
+      var file = inp.files && inp.files[0];
+      if(inp.parentNode) inp.parentNode.removeChild(inp);
+      if(!file) return;
+      shrink(file, function(dataUrl){
+        if(!dataUrl){ alert("ما قدرت أقرأ هذه الصورة. جرّب صورة ثانية."); return; }
+        photos[personId] = dataUrl;
+        if(write(K_PHOTOS, photos, "الصورة")) render();
+      });
+    });
+    inp.click();
+  }
+
+  /* تصغيرٌ قبل الحفظ: 420×540 تكفي للطباعة على 19×24.5mm (≈550dpi)
+     وصورةُ الجوّالِ الأصليّةُ تملأ ذاكرةَ المتصفّحِ وتسقط الكتابة */
+  function shrink(file, done){
+    var fr = new FileReader();
+    fr.onerror = function(){ done(null); };
+    fr.onload = function(){
+      var im = new Image();
+      im.onerror = function(){ done(null); };
+      im.onload = function(){
+        try{
+          var TW = 420, TH = 540;
+          var cv = document.createElement("canvas");
+          cv.width = TW; cv.height = TH;
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#fff";
+          cx.fillRect(0, 0, TW, TH);
+          var sc = Math.max(TW / im.width, TH / im.height);
+          var w = im.width * sc, h = im.height * sc;
+          cx.drawImage(im, (TW - w) / 2, (TH - h) / 2, w, h);
+          done(cv.toDataURL("image/jpeg", 0.86));
+        }catch(e){ done(null); }
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* ---------------- إضافة مفتش ---------------- */
+  function addInspector(){
+    var ar   = (document.getElementById("inAr").value || "").trim();
+    var en   = (document.getElementById("inEn").value || "").trim().toUpperCase();
+    var site = document.getElementById("inSite").value;
+
+    if(!ar){ say("اكتب الاسم بالعربي.", true); return; }
+    if(!en){ say("اكتب الاسم بالإنجليزي.", true); return; }
+    if(people.some(function(p){ return String(p.ar) === ar; })){
+      say("هذا الاسم موجود فعلاً في القائمة.", true); return;
+    }
+
+    var row = { id: nextId(), ar: ar, en: en, site: site };
+    people.push(row);
+    if(!write(K_PEOPLE, people, "القائمة")){ people.pop(); return; }
+
+    document.getElementById("inAr").value = "";
+    document.getElementById("inEn").value = "";
+    say("تمّت الإضافة (" + row.id + "). بطاقته ظهرت بالأسفل — اضغط على الصورة والرقم الشخصي.", false);
+    render();
+  }
+
+  function clearLocal(){
+    if(!confirm("أمسح كل الصور والأرقام الشخصية المحفوظة على هذا الجهاز؟")) return;
+    photos = {}; qids = {};
+    write(K_PHOTOS, photos, "الصور");
+    write(K_QIDS, qids, "الأرقام");
+    render();
+  }
+
+  function printAll(){ window.print(); }
+
+  window.addInspector = addInspector;
+  window.clearLocal   = clearLocal;
+  window.printAll     = printAll;
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
