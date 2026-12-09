@@ -170,13 +170,9 @@
     background:linear-gradient(102deg,var(--green-d),var(--green-l) 72%,var(--green));
     color:#fff;border-block-end:.65mm solid var(--gold);
   }
-  .crest{
-    flex:0 0 7.6mm;width:7.6mm;height:7.6mm;border-radius:50%;
-    background:radial-gradient(circle at 34% 28%,#fff,#e8eeeb 62%,#ccd9d2);
-    border:.35mm solid var(--gold);color:var(--green-d);
-    display:flex;align-items:center;justify-content:center;
-    font-size:2.5mm;font-weight:600;line-height:1.05;text-align:center;letter-spacing:-.2px;
-  }
+  /* ⚠ الدائرةُ التي كانت تحمل «QK BH» نُزعت بطلبِ المالك، ونُزعت معها
+     قاعدتُها كلُّها: قاعدةٌ لصنفٍ لا وجودَ له في الوسمِ تبقى فتُقرأ
+     يوماً أنّ العنصرَ موجودٌ وهو ليس كذلك. */
   .f-top .org{min-width:0;}
   .f-top .org b{display:block;font-size:3mm;font-weight:600;line-height:1.25;white-space:nowrap;}
   .f-top .org .sub{display:block;font-size:2.1mm;opacity:.9;line-height:1.3;white-space:nowrap;}
@@ -489,7 +485,6 @@
     + '<div class="card">'
     +   '<div class="guilloche"></div>'
     +   '<div class="f-top">'
-    +     '<div class="crest">QK<br>BH</div>'
     +     '<div class="org">'
     +       '<b>' + esc(ORG_AR) + '</b>'
     +       '<span class="sub">' + esc(ORG_SUB) + '</span>'
