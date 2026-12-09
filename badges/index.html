@@ -131,7 +131,9 @@
     margin-top:10px;max-width:520px;background:#f3f8f5;border:1px solid var(--line);
     border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);
   }
-  .sigNow img{display:block;max-width:220px;max-height:60px;margin-top:6px;}
+  .sigNow .one{display:flex;align-items:center;gap:10px;line-height:1.8;}
+  .sigNow .one + .one{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);}
+  .sigNow img{display:block;max-width:180px;max-height:54px;background:#fff;border-radius:4px;}
 
   /* ===================== تجميعُ البطاقات ===================== */
   .sheet{max-width:880px;margin:0 auto;padding:0 14px 44px;}
@@ -170,13 +172,9 @@
     background:linear-gradient(102deg,var(--green-d),var(--green-l) 72%,var(--green));
     color:#fff;border-block-end:.65mm solid var(--gold);
   }
-  .crest{
-    flex:0 0 7.6mm;width:7.6mm;height:7.6mm;border-radius:50%;
-    background:radial-gradient(circle at 34% 28%,#fff,#e8eeeb 62%,#ccd9d2);
-    border:.35mm solid var(--gold);color:var(--green-d);
-    display:flex;align-items:center;justify-content:center;
-    font-size:2.5mm;font-weight:600;line-height:1.05;text-align:center;letter-spacing:-.2px;
-  }
+  /* ⚠ الدائرةُ التي كانت تحمل «QK BH» نُزعت بطلبِ المالك، ونُزعت معها
+     قاعدتُها كلُّها: قاعدةٌ لصنفٍ لا وجودَ له في الوسمِ تبقى فتُقرأ
+     يوماً أنّ العنصرَ موجودٌ وهو ليس كذلك. */
   .f-top .org{min-width:0;}
   .f-top .org b{display:block;font-size:3mm;font-weight:600;line-height:1.25;white-space:nowrap;}
   .f-top .org .sub{display:block;font-size:2.1mm;opacity:.9;line-height:1.3;white-space:nowrap;}
@@ -240,20 +238,27 @@
   .b-list{margin:0 0 1mm;padding-inline-start:3.4mm;}
   .b-list li{font-size:1.9mm;line-height:1.45;margin-bottom:.25mm;}
 
-  .b-sign{margin-top:auto;display:flex;align-items:flex-end;gap:2.2mm;}
+  /* سطرُ الإمضاءِ والختم. نُزع سطرُ «توقيع حامل البطاقة» بطلبِ المالك،
+     فاتّسع الباقي: الإمضاءُ يأخذ العرضَ والختمُ 13mm بدل 8.5mm. */
+  .b-sign{margin-top:auto;display:flex;align-items:flex-end;gap:2.6mm;}
   .sig{flex:1 1 0;min-width:0;}
-  .sig.mgr{flex:1.45 1 0;}
-  .sig .ink{height:6mm;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
-  .sig .ink img{max-width:100%;max-height:6mm;display:block;}
+  .sig .ink{height:6.4mm;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+  .sig .ink img{max-width:100%;max-height:6.4mm;display:block;}
   .sig .ink .none{font-size:1.5mm;color:#b6c4bd;align-self:center;}
   .sig .ln{height:.22mm;background:#9cb0a7;margin:.3mm 0 .6mm;}
   .sig .lb{font-size:1.7mm;color:var(--ink);font-weight:500;line-height:1.25;}
   .sig .lb2{font-size:1.5mm;color:var(--muted);line-height:1.25;}
-  .stamp{
-    flex:0 0 8.5mm;width:8.5mm;height:8.5mm;border-radius:50%;
-    border:.35mm dashed #9cb0a7;color:#9cb0a7;font-size:1.5mm;text-align:center;line-height:1.25;
-    display:flex;align-items:center;justify-content:center;
+  /* الختمُ: دائرةٌ متقطّعةٌ ما لم يُحفَظ ختمٌ، فإن حُفظ رُسمت صورتُه
+     بلا حدٍّ ولا نصّ — حدٌّ حول ختمٍ حقيقيٍّ يُقرأ «مكانُ ختمٍ فاضي». */
+  .stampbox{
+    flex:0 0 13mm;width:13mm;height:13mm;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
   }
+  .stampbox.empty{
+    border-radius:50%;border:.35mm dashed #9cb0a7;color:#9cb0a7;
+    font-size:1.55mm;text-align:center;line-height:1.25;
+  }
+  .stampbox img{max-width:100%;max-height:100%;display:block;}
   .b-foot{flex:0 0 1.3mm;background:linear-gradient(90deg,var(--gold),var(--gold-l),var(--gold));}
 
   /* ===================== الطباعة ===================== */
@@ -286,7 +291,7 @@
   <ul class="steps">
     <li><b class="n">1</b><span>اضغط <b>الصورة</b> واختر صورة الشخص من جهازك.</span></li>
     <li><b class="n">2</b><span>اضغط <b>الرقم الشخصي</b> واكتبه (11 رقم).</span></li>
-    <li><b class="n">3</b><span>افتح <b>إمضائي</b> بالأسفل وامضِ بإصبعك مرة واحدة.</span></li>
+    <li><b class="n">3</b><span>افتح <b>إمضائي وختمي</b> بالأسفل: امضِ بإصبعك، وارفع صورة ختمك.</span></li>
     <li><b class="n">4</b><span>اضغط <b>اطبع بطاقة فلان وحدها</b> فوق بطاقته.</span></li>
   </ul>
 
@@ -296,18 +301,25 @@
   </div>
 
   <details class="box" id="sigBox">
-    <summary>إمضائي الإلكتروني — أنس حوتي</summary>
+    <summary>إمضائي وختمي الإلكتروني — أنس حوتي</summary>
     <div class="padwrap">
       <p class="who">
-        الإمضاء ينطبع فوق سطر <b>«أنس حوتي — المدير المالي ومدير تطوير العلامة»</b> في ظهر كل بطاقة.<br>
-        امضِ بإصبعك على المستطيل (أو بالماوس من الكمبيوتر)، ثم اضغط <b>احفظ الإمضاء</b>.
+        الإمضاء ينطبع فوق سطر <b>«أنس حوتي — المدير المالي ومدير تطوير العلامة»</b> في ظهر كل بطاقة،
+        والختم ينطبع في الدائرة جنبه.<br>
+        ارسم على المستطيل بإصبعك (أو بالماوس)، ثم اضغط <b>احفظ كإمضاء</b> أو <b>احفظ كختم</b>.
+        وإذا عندك صورة ختمك جاهزة فارفعها — الخلفية البيضاء تُشال تلقائياً.
       </p>
       <canvas id="sigPad" width="1040" height="360"></canvas>
       <div class="bar" style="margin-top:10px;">
-        <button class="btn sm" onclick="saveSig()">احفظ الإمضاء</button>
+        <button class="btn sm" onclick="saveSig()">احفظ كإمضاء</button>
+        <button class="btn sm" onclick="saveStamp()">احفظ كختم</button>
         <button class="btn sm ghost" onclick="clearPad()">نظّف اللوح</button>
-        <button class="btn sm ghost" onclick="uploadSig()">أو ارفع صورة إمضاء</button>
-        <button class="btn sm ghost" onclick="removeSig()">احذف الإمضاء المحفوظ</button>
+      </div>
+      <div class="bar">
+        <button class="btn sm ghost" onclick="uploadSig()">ارفع صورة إمضاء</button>
+        <button class="btn sm ghost" onclick="uploadStamp()">ارفع صورة ختم</button>
+        <button class="btn sm ghost" onclick="removeSig()">احذف الإمضاء</button>
+        <button class="btn sm ghost" onclick="removeStamp()">احذف الختم</button>
       </div>
       <div class="sigNow" id="sigNow"></div>
     </div>
@@ -363,6 +375,7 @@
   var K_PHOTOS = "qkbh.inspectors.photos.v1";
   var K_QIDS   = "qkbh.inspectors.qids.v1";
   var K_SIG    = "qkbh.inspectors.sig.v1";
+  var K_STAMP  = "qkbh.inspectors.stamp.v1";
 
   var ISSUE_DATE  = "2026-12-09";
   var EXPIRY_DATE = "2027-12-09";
@@ -398,7 +411,7 @@
   /* ⚠ قراءةٌ ساقطةٌ تُنتج نفسَ الفراغِ الذي تُنتجه «لا يوجد» حرفاً بحرف.
      فتُسجَّل علامةُ الفشلِ ويُمنع الكتابةُ فوق قائمةٍ لم تُقرأ. */
   var loadFailed = false;
-  var people = [], photos = {}, qids = {}, sig = "";
+  var people = [], photos = {}, qids = {}, sig = "", stamp = "";
 
   function readJSON(key, fallback){
     try{
@@ -415,11 +428,13 @@
     var f = readJSON(K_PHOTOS, {});
     var q = readJSON(K_QIDS, {});
     var s = readJSON(K_SIG, "");
-    if(!p.ok || !f.ok || !q.ok || !s.ok) loadFailed = true;
+    var t = readJSON(K_STAMP, "");
+    if(!p.ok || !f.ok || !q.ok || !s.ok || !t.ok) loadFailed = true;
     people = (p.ok && Array.isArray(p.value) && p.value.length) ? p.value : SEED.slice();
     photos = (f.ok && f.value && typeof f.value === "object") ? f.value : {};
     qids   = (q.ok && q.value && typeof q.value === "object") ? q.value : {};
     sig    = (s.ok && typeof s.value === "string") ? s.value : "";
+    stamp  = (t.ok && typeof t.value === "string") ? t.value : "";
   }
 
   function write(key, value, label){
@@ -489,7 +504,6 @@
     + '<div class="card">'
     +   '<div class="guilloche"></div>'
     +   '<div class="f-top">'
-    +     '<div class="crest">QK<br>BH</div>'
     +     '<div class="org">'
     +       '<b>' + esc(ORG_AR) + '</b>'
     +       '<span class="sub">' + esc(ORG_SUB) + '</span>'
@@ -528,6 +542,10 @@
       ? '<img alt="إمضاء ' + esc(MGR_NAME) + '" src="' + esc(sig) + '">'
       : '<span class="none">مكان الإمضاء</span>';
 
+    var stampCell = stamp
+      ? '<div class="stampbox"><img alt="ختم المجموعة" src="' + esc(stamp) + '"></div>'
+      : '<div class="stampbox empty">مكان<br>الختم</div>';
+
     return ''
     + '<div class="card">'
     +   '<div class="guilloche"></div>'
@@ -545,17 +563,12 @@
     +     '<ol class="b-list">' + items + '</ol>'
     +     '<div class="b-sign">'
     +       '<div class="sig">'
-    +         '<div class="ink"></div>'
-    +         '<div class="ln"></div>'
-    +         '<div class="lb">توقيع حامل البطاقة</div>'
-    +       '</div>'
-    +       '<div class="sig mgr">'
     +         '<div class="ink">' + inkCell + '</div>'
     +         '<div class="ln"></div>'
     +         '<div class="lb">' + esc(MGR_NAME) + '</div>'
     +         '<div class="lb2">' + esc(MGR_TITLE) + '</div>'
     +       '</div>'
-    +       '<div class="stamp">الختم</div>'
+    +       stampCell
     +     '</div>'
     +   '</div>'
     +   '<div class="b-foot"></div>'
@@ -770,16 +783,30 @@
     try{ return out.toDataURL("image/png"); }catch(e){ return null; }
   }
 
-  function saveSig(){
-    if(!pctx){ alert("لوح الإمضاء ما فتح. حدّث الصفحة."); return; }
-    if(!hasInk){ alert("امضِ على المستطيل أولاً."); return; }
+  /* اللوحُ واحدٌ والمقصدُ اثنان: يُحفَظ المرسومُ إمضاءً أو ختماً.
+     لوحٌ ثانٍ كان سيُضاعف الكودَ ويُضاعف معه مواضعَ العطل. */
+  function saveFromPad(which){
+    if(!pctx){ alert("اللوح ما فتح. حدّث الصفحة."); return; }
+    if(!hasInk){ alert("ارسم على المستطيل أولاً."); return; }
     var url = trimmed();
-    if(!url){ alert("اللوح فاضي — ما لقيت إمضاء."); return; }
-    sig = url;
-    if(write(K_SIG, sig, "الإمضاء")) render();
+    if(!url){ alert("اللوح فاضي — ما لقيت شيئاً مرسوماً."); return; }
+    if(which === "stamp"){
+      stamp = url;
+      if(write(K_STAMP, stamp, "الختم")) render();
+    }else{
+      sig = url;
+      if(write(K_SIG, sig, "الإمضاء")) render();
+    }
   }
 
-  function uploadSig(){
+  function saveSig(){   saveFromPad("sig");   }
+  function saveStamp(){ saveFromPad("stamp"); }
+
+  /* ⚠ صورةُ ختمٍ ملتقطةٌ من ورقةٍ خلفيّتُها بيضاء، فتُرسم على البطاقةِ
+     مربّعاً أبيضَ يُغطّي ما تحتَه. فتُشفّ الخلفيّةُ البيضاء: كلُّ بكسلٍ
+     قريبٍ من الأبيضِ يصير شفّافاً، والحدُّ متحفّظٌ (235) حتى لا يُؤكل
+     حبرٌ فاتح. وتُطبَّق على الختمِ وحدَه لا على صورةِ الموظّف. */
+  function uploadInk(which){
     pickFile(function(file){
       var fr = new FileReader();
       fr.onerror = function(){ alert("ما قدرت أقرأ الصورة."); };
@@ -788,14 +815,35 @@
         im.onerror = function(){ alert("ما قدرت أقرأ الصورة."); };
         im.onload = function(){
           try{
-            var TH = 220;                       // ارتفاعٌ يكفي الطباعة
+            var TH = which === "stamp" ? 320 : 220;   // ارتفاعٌ يكفي الطباعة
             var sc = Math.min(1, TH / im.height);
             var cv = document.createElement("canvas");
-            cv.width = Math.max(1, Math.round(im.width * sc));
+            cv.width  = Math.max(1, Math.round(im.width  * sc));
             cv.height = Math.max(1, Math.round(im.height * sc));
-            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-            sig = cv.toDataURL("image/png");
-            if(write(K_SIG, sig, "الإمضاء")) render();
+            var cx = cv.getContext("2d");
+            cx.drawImage(im, 0, 0, cv.width, cv.height);
+
+            var kept = 0;
+            try{
+              var d = cx.getImageData(0, 0, cv.width, cv.height);
+              var a = d.data;
+              for(var i = 0; i < a.length; i += 4){
+                if(a[i] > 235 && a[i+1] > 235 && a[i+2] > 235){ a[i+3] = 0; }
+                else if(a[i+3] > 12){ kept++; }
+              }
+              /* إن لم يبقَ حبرٌ يُذكَر فالصورةُ كلُّها فاتحةٌ: تُترك كما
+                 هي بدل أن يُحفَظ فراغٌ شفّافٌ يُقرأ «ما فيه ختم» */
+              if(kept > 40) cx.putImageData(d, 0, 0);
+            }catch(e){ /* قراءةُ البكسلاتِ ممنوعةٌ: تُترك الصورةُ كما هي */ }
+
+            var url = cv.toDataURL("image/png");
+            if(which === "stamp"){
+              stamp = url;
+              if(write(K_STAMP, stamp, "الختم")) render();
+            }else{
+              sig = url;
+              if(write(K_SIG, sig, "الإمضاء")) render();
+            }
           }catch(e){ alert("ما قدرت أحوّل الصورة."); }
         };
         im.src = fr.result;
@@ -804,6 +852,9 @@
     });
   }
 
+  function uploadSig(){   uploadInk("sig");   }
+  function uploadStamp(){ uploadInk("stamp"); }
+
   function removeSig(){
     if(!sig){ alert("ما فيه إمضاء محفوظ."); return; }
     if(!confirm("أحذف الإمضاء المحفوظ على هذا الجهاز؟")) return;
@@ -811,15 +862,24 @@
     if(write(K_SIG, sig, "الإمضاء")) render();
   }
 
+  function removeStamp(){
+    if(!stamp){ alert("ما فيه ختم محفوظ."); return; }
+    if(!confirm("أحذف الختم المحفوظ على هذا الجهاز؟")) return;
+    stamp = "";
+    if(write(K_STAMP, stamp, "الختم")) render();
+  }
+
   function renderSigStatus(){
     var box = document.getElementById("sigNow");
     if(!box) return;
-    if(sig){
-      box.innerHTML = 'الإمضاء المحفوظ الآن (ينطبع على كل البطاقات):'
-                    + '<img alt="الإمضاء المحفوظ" src="' + esc(sig) + '">';
-    }else{
-      box.textContent = "ما فيه إمضاء محفوظ — ظهر البطاقة يطبع سطراً فاضياً تمضي عليه بالقلم.";
-    }
+    var html = "";
+    html += sig
+      ? '<div class="one">الإمضاء المحفوظ: <img alt="الإمضاء المحفوظ" src="' + esc(sig) + '"></div>'
+      : '<div class="one">ما فيه إمضاء محفوظ — يُطبع سطر فاضي تمضي عليه بالقلم.</div>';
+    html += stamp
+      ? '<div class="one">الختم المحفوظ: <img alt="الختم المحفوظ" src="' + esc(stamp) + '"></div>'
+      : '<div class="one">ما فيه ختم محفوظ — يُطبع مكان دائري فاضي تختم عليه باليد.</div>';
+    box.innerHTML = html;
   }
 
   /* ---------------- إضافة مفتش ---------------- */
@@ -845,11 +905,12 @@
   }
 
   function clearLocal(){
-    if(!confirm("أمسح الصور والأرقام الشخصية والإمضاء المحفوظة على هذا الجهاز؟")) return;
-    photos = {}; qids = {}; sig = "";
+    if(!confirm("أمسح الصور والأرقام الشخصية والإمضاء والختم المحفوظة على هذا الجهاز؟")) return;
+    photos = {}; qids = {}; sig = ""; stamp = "";
     write(K_PHOTOS, photos, "الصور");
     write(K_QIDS, qids, "الأرقام");
     write(K_SIG, sig, "الإمضاء");
+    write(K_STAMP, stamp, "الختم");
     render();
   }
 
@@ -883,9 +944,12 @@
   window.clearLocal   = clearLocal;
   window.printAll     = printAll;
   window.saveSig      = saveSig;
+  window.saveStamp    = saveStamp;
   window.clearPad     = clearPad;
   window.uploadSig    = uploadSig;
+  window.uploadStamp  = uploadStamp;
   window.removeSig    = removeSig;
+  window.removeStamp  = removeStamp;
 
   load();
   initPad();
